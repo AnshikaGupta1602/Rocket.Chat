@@ -245,6 +245,17 @@ describe('GazzodownText search text', () => {
 
 		expect(screen.getByText('(', { selector: 'mark' })).toBeInTheDocument();
 	});
+	it('should mark the matches of a /pattern/flags search with its own flags', () => {
+		render(
+			<GazzodownText searchText='/hel+o/'>
+				<HighlightTester text='Hello and hellooo' />
+			</GazzodownText>,
+			{ wrapper: wrapper.build() },
+		);
+
+		expect(screen.getByText('hello', { selector: 'mark' })).toBeInTheDocument();
+		expect(screen.queryByText('Hello', { selector: 'mark' })).not.toBeInTheDocument();
+	});
 });
 
 describe('GazzodownText under a MarkupPreferencesProvider', () => {

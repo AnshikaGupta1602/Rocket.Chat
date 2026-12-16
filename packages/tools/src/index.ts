@@ -16,6 +16,7 @@ export * from './isRecord.js';
 export * from './isTruthy.js';
 export * from './normalizeLanguage.js';
 export * from './objectMap.js';
+export * from './parseSearchRegExp.js';
 export * from './pick.js';
 export * from './removeEmpty.js';
 export * from './stream.js';

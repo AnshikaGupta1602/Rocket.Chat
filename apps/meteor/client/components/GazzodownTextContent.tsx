@@ -1,7 +1,7 @@
 import type { IRoom } from '@rocket.chat/core-typings';
 import type { UserMention } from '@rocket.chat/gazzodown';
 import { MarkupInteractionContext } from '@rocket.chat/gazzodown';
-import { escapeRegExp } from '@rocket.chat/tools';
+import { escapeRegExp, parseSearchRegExp } from '@rocket.chat/tools';
 import type { ReactNode } from 'react';
 import { useCallback, useMemo } from 'react';
 
@@ -41,8 +41,13 @@ const GazzodownTextContent = ({ mentions, channels, searchText, children }: Gazz
 			return;
 		}
 
-		const regex = new RegExp(`(${escapeRegExp(searchText)})(?![^<]*>)`, 'gi');
-		return (): RegExp => regex;
+		try {
+			const search = parseSearchRegExp(searchText.trim()) ?? new RegExp(escapeRegExp(searchText), 'i');
+			const regex = new RegExp(`(${search.source})(?![^<]*>)`, `g${search.flags}`);
+			return (): RegExp => regex;
+		} catch {
+			return undefined;
+		}
 	}, [searchText]);
 
 	const resolveUserMention = useCallback(
