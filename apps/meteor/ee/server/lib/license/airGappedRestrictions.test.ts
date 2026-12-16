@@ -33,6 +33,7 @@ const mocks = {
 };
 
 const licenseMock = {
+	hasValidLicense: sinon.stub().returns(false),
 	validateCb: async () => undefined,
 	removeCb: async () => undefined,
 	onValidateLicense: async (cb: any) => {
@@ -125,7 +126,17 @@ describe('airgappedRestrictions', () => {
 		expect(mocks.settingsUpdate.calledWith('Cloud_Workspace_AirGapped_Restrictions_Remaining_Days', 1)).to.be.true;
 		expect(mocks.notifySetting.calledWith('Cloud_Workspace_AirGapped_Restrictions_Remaining_Days')).to.be.true;
 		expect(airgappedRestrictionObj.isWarningPeriod.called).to.be.true;
-		expect(mocks.i18n.calledWith('AirGapped_Restriction_Warning', { lng: 'pt-br' }));
+		expect(mocks.i18n.calledWith('AirGapped_Restriction_Warning', sinon.match({ lng: 'pt-br' }))).to.be.true;
+	});
+
+	it('should send the licensed rocket.cat message when in warning period with a license', async () => {
+		licenseMock.hasValidLicense.returns(true);
+		airgappedRestrictionObj.isWarningPeriod.returns(true);
+		airgappedRestrictionObj.emit('remainingDays', { days: 1 });
+
+		await Promise.all(promises);
+		expect(mocks.i18n.calledWith('AirGapped_Restriction_Warning_Licensed', sinon.match({ lng: 'pt-br' }))).to.be.true;
+		licenseMock.hasValidLicense.returns(false);
 	});
 
 	it('should recompute restriction if license is applied', async () => {
