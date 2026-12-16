@@ -360,6 +360,18 @@ describe('Presence', () => {
 			});
 			expect(broadcastStatuses()).toEqual([UserStatus.AWAY]);
 		});
+
+		it('should keep the status a live connection reports when a heartbeat restores its record first', async () => {
+			sessionsModel.updateConnectionStatusById
+				.mockResolvedValueOnce({ matchedCount: 0, modifiedCount: 0 })
+				.mockResolvedValueOnce({ matchedCount: 1, modifiedCount: 1 });
+			sessionsModel.addConnectionById.mockResolvedValueOnce(false);
+			aliceIsConnected(UserStatus.AWAY);
+
+			await expect(presence.setConnectionStatus('alice', UserStatus.AWAY, 'alice-desktop', 'instance-a')).resolves.toBe(true);
+			expect(sessionsModel.updateConnectionStatusById).toHaveBeenCalledTimes(2);
+			expect(broadcastStatuses()).toEqual([UserStatus.AWAY]);
+		});
 	});
 
 	describe('lost instances', () => {

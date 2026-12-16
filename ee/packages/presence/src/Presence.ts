@@ -353,11 +353,16 @@ export class Presence extends ServiceClass implements IPresence {
 	/** Records the status a connection reports, restoring its record when `nodeId` is given and the record was lost. */
 	async setConnectionStatus(uid: string, status: UserStatus, session: string, nodeId?: string): Promise<boolean> {
 		const result = await UsersSessions.updateConnectionStatusById(uid, session, status);
-		const restored = result.matchedCount === 0 && !!nodeId && (await this.restoreConnection(uid, session, nodeId, status));
+		let recorded = !!result.modifiedCount;
+		if (result.matchedCount === 0 && nodeId) {
+			recorded =
+				(await this.restoreConnection(uid, session, nodeId, status)) ||
+				!!(await UsersSessions.updateConnectionStatusById(uid, session, status)).modifiedCount;
+		}
 
 		await this.updateUserPresence(uid);
 
-		return !!result.modifiedCount || restored;
+		return recorded;
 	}
 
 	// A live connection without a record is offline to everyone else and never comes back on its own.
