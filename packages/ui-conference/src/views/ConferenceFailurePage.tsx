@@ -4,7 +4,7 @@ import ConferenceStatePage from './ConferenceStatePage.js';
 import type { WindowFailure } from '../lib/windowFailures.js';
 import { windowFailures } from '../lib/windowFailures.js';
 
-type ConferenceFailurePageProps = {
+export type ConferenceFailurePageProps = {
 	failure: WindowFailure;
 	/** Left out where the window has nothing to try again. */
 	onRetry?: () => void;
