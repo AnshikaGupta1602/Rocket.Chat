@@ -10,7 +10,10 @@ export interface IUsersSessionsModel extends IBaseModel<IUserSession> {
 	removeConnectionById(uid: string, connectionId: string): ReturnType<IBaseModel<IUserSession>['updateOne']>;
 	findByInstanceId(instanceId: string): FindCursor<IUserSession>;
 	refreshConnectionById(uid: string, connectionId: string): ReturnType<IBaseModel<IUserSession>['updateOne']>;
-	addConnectionById(userId: string, { id, instanceId, status }: Pick<IUserSessionConnection, 'id' | 'instanceId' | 'status'>): Promise<boolean>;
+	addConnectionById(
+		userId: string,
+		{ id, instanceId, status }: Pick<IUserSessionConnection, 'id' | 'instanceId' | 'status'>,
+	): Promise<boolean>;
 	findByOtherInstanceIds<T extends Document = IUserSession, O extends FindOptionsWithProjection<T> = FindOptionsWithProjection<T>>(
 		instanceIds: string[],
 		options?: O,

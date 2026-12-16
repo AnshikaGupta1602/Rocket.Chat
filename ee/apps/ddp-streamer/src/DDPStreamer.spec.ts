@@ -181,7 +181,7 @@ describe('DDPStreamer lifecycle handling', () => {
 
 			lifecycle.emit('activity', session);
 
-			expect(Presence.updateConnection).toHaveBeenCalledWith('user1', 'connection1');
+			expect(Presence.updateConnection).toHaveBeenCalledWith('user1', 'connection1', 'node1');
 		});
 
 		it('ignores anonymous clients', async () => {
