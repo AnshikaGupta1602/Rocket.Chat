@@ -252,12 +252,12 @@ API.v1.post(
 		},
 	},
 	async function action() {
-		if (License.hasOfflineLicense()) {
-			return API.v1.failure('Cloud_Sync_Offline_License');
-		}
-
 		try {
 			await syncWorkspace();
+
+			if (License.hasOfflineLicense()) {
+				return API.v1.failure('Cloud_Sync_Offline_License');
+			}
 
 			return API.v1.success();
 		} catch (error) {

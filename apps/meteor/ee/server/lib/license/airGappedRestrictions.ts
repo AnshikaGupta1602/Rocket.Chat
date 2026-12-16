@@ -21,10 +21,7 @@ const sendRocketCatWarningToAdmins = async (remainingDays: number) => {
 	if (AirGappedRestriction.isWarningPeriod(remainingDays)) {
 		await sendMessagesToAdmins({
 			msgs: async ({ adminUser }) => ({
-				msg: i18n.t(License.hasValidLicense() ? 'AirGapped_Restriction_Warning_Licensed' : 'AirGapped_Restriction_Warning', {
-					lng: adminUser.language || 'en',
-					remainingDays,
-				}),
+				msg: i18n.t('AirGapped_Restriction_Warning', { lng: adminUser.language || 'en', remainingDays }),
 			}),
 		});
 	}

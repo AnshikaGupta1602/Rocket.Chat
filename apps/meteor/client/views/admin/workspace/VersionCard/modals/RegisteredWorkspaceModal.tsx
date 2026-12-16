@@ -45,7 +45,7 @@ const RegisteredWorkspaceModal = ({ onClose, onStatusChange, ...props }: Registe
 			dispatchToastMessage({ type: 'success', message: t('RegisterWorkspace_Syncing_Complete') });
 			setModal(null);
 		} catch (error) {
-			dispatchToastMessage({ type: 'error', message: error instanceof Error ? error : t('RegisterWorkspace_Syncing_Error') });
+			dispatchToastMessage({ type: 'error', message: error && typeof error === 'object' ? error : t('RegisterWorkspace_Syncing_Error') });
 		} finally {
 			onStatusChange?.();
 			setSyncing(false);
