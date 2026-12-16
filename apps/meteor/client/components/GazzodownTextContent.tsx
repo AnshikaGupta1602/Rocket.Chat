@@ -31,6 +31,7 @@ const GazzodownTextContent = ({ mentions, channels, searchText, children }: Gazz
 		isMobile,
 		ownUserId,
 		showMentionSymbol,
+		searchTextIsRegExp,
 		onUserMentionClick,
 		onUserMentionHover,
 		onChannelMentionClick,
@@ -42,13 +43,14 @@ const GazzodownTextContent = ({ mentions, channels, searchText, children }: Gazz
 		}
 
 		try {
-			const search = parseSearchRegExp(searchText.trim()) ?? new RegExp(escapeRegExp(searchText), 'i');
-			const regex = new RegExp(`(${search.source})(?![^<]*>)`, `g${search.flags}`);
+			const pattern = searchTextIsRegExp ? searchText : escapeRegExp(searchText);
+			const search = parseSearchRegExp(searchText.trim()) ?? new RegExp(pattern, 'i');
+			const regex = new RegExp(`(?:${search.source})(?![^<]*>)`, `g${search.flags}`);
 			return (): RegExp => regex;
 		} catch {
 			return undefined;
 		}
-	}, [searchText]);
+	}, [searchText, searchTextIsRegExp]);
 
 	const resolveUserMention = useCallback(
 		(mention: string) => {

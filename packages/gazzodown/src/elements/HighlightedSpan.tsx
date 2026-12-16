@@ -34,19 +34,24 @@ const HighlightedSpan = ({ text, highlightRegex, markRegex }: HighlightedSpanPro
 		}
 
 		if (markRegex) {
-			const chunks = text.split(markRegex());
-			const head = chunks.shift() ?? '';
+			const parts = [];
+			let lastIndex = 0;
+			for (const { 0: match, index } of text.matchAll(markRegex())) {
+				if (!match) {
+					continue;
+				}
+
+				parts.push(
+					<Fragment key={`text-${lastIndex}`}>{text.slice(lastIndex, index)}</Fragment>,
+					<mark key={`mark-${index}`}>{match}</mark>,
+				);
+				lastIndex = index + match.length;
+			}
 
 			return (
 				<>
-					<>{head}</>
-					{chunks.map((chunk, i) => {
-						if (i % 2 === 0) {
-							return <mark key={i}>{chunk}</mark>;
-						}
-
-						return <Fragment key={i}>{chunk}</Fragment>;
-					})}
+					{parts}
+					{text.slice(lastIndex)}
 				</>
 			);
 		}
