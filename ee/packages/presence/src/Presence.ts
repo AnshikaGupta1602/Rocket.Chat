@@ -229,7 +229,8 @@ export class Presence extends ServiceClass implements IPresence {
 	async updateConnection(uid: string, connectionId: string, nodeId?: string): Promise<{ uid: string; connectionId: string } | undefined> {
 		const result = await UsersSessions.refreshConnectionById(uid, connectionId);
 		if (result.matchedCount === 0) {
-			const restored = !!nodeId && (await this.restoreConnection(uid, connectionId, nodeId, UserStatus.ONLINE));
+			const restored =
+				!!nodeId && (await UsersSessions.addConnectionById(uid, { id: connectionId, instanceId: nodeId, status: UserStatus.ONLINE }));
 			if (!restored) {
 				return;
 			}
@@ -263,6 +264,7 @@ export class Presence extends ServiceClass implements IPresence {
 				return [];
 			}
 
+			logger.warn({ msg: 'Removed the presence records of a lost node', nodeId: nodeID, users: modifiedCount });
 			return affectedUsers.map(({ _id }) => _id);
 		}
 
@@ -280,6 +282,7 @@ export class Presence extends ServiceClass implements IPresence {
 			return [];
 		}
 
+		logger.warn({ msg: 'Removed the presence records of unknown nodes', users: modifiedCount });
 		return affectedUsers.map(({ _id }) => _id);
 	}
 
@@ -356,22 +359,13 @@ export class Presence extends ServiceClass implements IPresence {
 		let recorded = !!result.modifiedCount;
 		if (result.matchedCount === 0 && nodeId) {
 			recorded =
-				(await this.restoreConnection(uid, session, nodeId, status)) ||
+				(await UsersSessions.addConnectionById(uid, { id: session, instanceId: nodeId, status })) ||
 				!!(await UsersSessions.updateConnectionStatusById(uid, session, status)).modifiedCount;
 		}
 
 		await this.updateUserPresence(uid);
 
 		return recorded;
-	}
-
-	// A live connection without a record is offline to everyone else and never comes back on its own.
-	private async restoreConnection(uid: string, connectionId: string, nodeId: string, status: UserStatus): Promise<boolean> {
-		const restored = await UsersSessions.addConnectionById(uid, { id: connectionId, instanceId: nodeId, status });
-		if (restored) {
-			logger.warn({ msg: 'Restored the presence record of a live connection', uid, connectionId, nodeId });
-		}
-		return restored;
 	}
 
 	/**
